@@ -1,0 +1,18 @@
+# Secrets — never commit
+.env
+*.json
+!.mcp.json
+*.key
+
+# Generated artifacts
+outputs/*
+!outputs/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local Claude overrides
+.claude/settings.local.json
