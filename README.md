@@ -34,15 +34,75 @@ You ─► Claude (coordinator)
 | `lleo_weather` | OpenWeather | current + 5-day forecast |
 | `lleo_business` | Google Places | nearby businesses / POIs |
 
-All analysis logic is lifted faithfully from the LLEO backend processors.
+All analysis logic — and the per-index thematic maps + multi-panel dashboards — is
+lifted faithfully from the LLEO backend processors and visualization modules.
 
 ## Setup
 
-1. Put the service-account JSON **one level up**, beside this repo
-   (`../gen-lang-client-0709485529-7db838c888b4.json`), shared across projects.
-2. `cp .env.example .env` and add `GOOGLE_MAPS_API_KEY` / `GOOGLE_PLACES_API_KEY`
-   / `OPENWEATHER_API_KEY` (the JSON does NOT cover these).
-3. `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
+1. **Service-account JSON** (Earth Engine + Places OAuth). Keep it one level up
+   beside the repo (the config default) *or* in the repo root and point
+   `GOOGLE_APPLICATION_CREDENTIALS` at it. On the GCP project, enable **Earth
+   Engine**, **Places API (New)**, and **Geocoding API**, with billing attached.
+2. `cp .env.example .env` and fill it in:
+   - `GOOGLE_APPLICATION_CREDENTIALS` — path to the JSON (relative to the repo root).
+   - `OPENWEATHER_API_KEY` — **required** for the weather tool (OpenWeather is a
+     third party, not covered by the Google JSON).
+   - `GOOGLE_MAPS_API_KEY` — recommended: the Geocoding API needs a *plain key*
+     (OAuth/JSON is refused), so without it geocoding falls back to free Open-Meteo
+     (name-only — misses landmarks like "Central Park, New York").
+   - `GOOGLE_PLACES_API_KEY` — optional: if blank, the business tool authenticates
+     Places API (New) through the service-account JSON via OAuth (`core/gcp_auth.py`).
+3. `python -m venv venv && venv\Scripts\activate && pip install -r requirements.txt`
+   (macOS/Linux: `python3 -m venv .venv && source .venv/bin/activate && …`).
+
+### Authentication at a glance
+
+| Capability | Auth used | If the key/JSON is missing |
+|------------|-----------|----------------------------|
+| Earth Engine (ndvi / air / water / animation) | service-account JSON | tool errors |
+| Geocoding (place name → lat/lon) | `GOOGLE_MAPS_API_KEY` (plain key — OAuth refused) | falls back to Open-Meteo (name-only) |
+| Places / business | `GOOGLE_PLACES_API_KEY`, else JSON via OAuth | failed result |
+| Weather | `OPENWEATHER_API_KEY` | failed result |
+
+## Outputs & visualization
+
+Each tool writes artifacts to `outputs/<timestamp>_<kind>/` and returns the paths.
+Maps are folium HTML (OpenStreetMap + Esri-satellite base, per-layer **colour-scale
+legends**, a dashed analysis boundary, a centre marker); charts are multi-panel
+matplotlib PNGs with a low-DPI `*_preview.png` alongside.
+
+- `lleo_ndvi` — 4-class vegetation classification (bare/water · sparse · moderate ·
+  dense) with per-class area %; NDVI + ΔNDVI layers; distribution pies + change bars.
+- `lleo_water_quality` — 5 index layers + a **WQI composite (0–100)** with weighted
+  sub-scores and quality class.
+- `lleo_air_quality` — every pollutant as its own layer/range + a colour-scale strip
+  (the original's synthetic AQI/temporal panels are intentionally omitted).
+- `lleo_animation` — frames annotated with date, frame counter and lat/lon ticks;
+  empty months become black placeholders; a `summary.json` records per-frame scenes.
+- `lleo_weather` — 6-panel forecast dashboard + a map with the 5 OpenWeatherMap tile
+  overlays; data enriched with pressure, wind dir/gust, clouds, precip, visibility,
+  sunrise/sunset.
+- `lleo_business` — rating-coloured markers with type icons, a search-radius circle
+  and rich popups (rating, price, phone, website, types); 4-panel dashboard.
+
+## Testing
+
+`test_endpoints.py` exercises all six tools against the real services on each run:
+
+```bash
+python test_endpoints.py                  # all six, fresh random config
+python test_endpoints.py --seed 7         # reproducible config
+python test_endpoints.py --runs 3         # 3 randomized rounds
+python test_endpoints.py --only weather,business
+python test_endpoints.py --skip animation # animation is the slow one
+```
+
+It (1) runs a **preflight** that fails if any key/credential is missing — the very
+conditions that would cause a silent fallback; (2) picks **randomised** locations /
+years / pollutants from curated pools that reliably have data; (3) asserts geocoding
+resolved via **Google**, never the Open-Meteo fallback; and (4) checks every expected
+artifact exists and is non-trivial, with per-tool data sanity checks. Exit code is
+non-zero on any failure. Note: the EE tools consume Earth Engine quota on every run.
 
 ## Run
 
@@ -74,8 +134,10 @@ CLAUDE.md            constitution / standing rules
 .claude/agents/      subagents (earth-observation, local-context)
 .claude/skills/      playbooks (land-use-change, timelapse, site-brief)
 mcp_server/server.py exposes the 6 tools over stdio
-tools/               the six capabilities (faithful to LLEO processors)
-core/                config, earth_engine init, geocoding, visualization, outputs
+tools/               the six capabilities (faithful to LLEO processors + viz)
+core/                config, earth_engine init, gcp_auth (OAuth token), geocoding,
+                     visualization (maps/legends/dashboards), outputs
 cli.py               run a tool from the terminal
-outputs/             generated maps/charts/gifs (gitignored)
+test_endpoints.py    end-to-end smoke test for all six endpoints
+outputs/             generated maps/charts/gifs/previews (gitignored)
 ```
