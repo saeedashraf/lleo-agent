@@ -126,6 +126,25 @@ If a request needs something the six tools don't cover (dNBR, NDBI, a custom
 overlay), Claude writes and runs the Earth Engine code itself using `core/`
 helpers, then can save it as a new skill under `.claude/skills/`.
 
+## Research / paper pipeline
+
+A study built on these tools — verifying corporate environmental claims against
+Sentinel-2 — lives alongside the agent:
+
+- [`lleo_paper_codes/`](lleo_paper_codes/) — the pipeline: `claims_runner.py`
+  (routes each claim to the LLEO tools + a rule-based NDVI verdict), `plot_maker.py`
+  (per-vintage figures + LaTeX stats), `compare_years.py` / `sector_trends.py`
+  (cross-vintage analysis), and `make_verification_sample.py` + `llm_judge.py`
+  (human + LLM second raters). Its `tools/` and `core/` are byte-identical copies of
+  this repo.
+- [`lleo_paper_data/`](lleo_paper_data/) — the analysed dataset: three claim
+  **vintages** (`2023/`, `2024/`, `2025/`), each a `claims_runner` run (per-claim
+  artifacts + `results.csv`/`results.jsonl`), all verified against a fixed
+  2022→2025 window.
+
+See **[README_paper.md](README_paper.md)** for the full pipeline, data schema,
+per-vintage coverage/verdict tables, and how to continue for 2026.
+
 ## Layout
 
 ```
@@ -140,4 +159,6 @@ core/                config, earth_engine init, gcp_auth (OAuth token), geocodin
 cli.py               run a tool from the terminal
 test_endpoints.py    end-to-end smoke test for all six endpoints
 outputs/             generated maps/charts/gifs/previews (gitignored)
+lleo_paper_codes/    research pipeline built on the tools (see README_paper.md)
+lleo_paper_data/     analysed claim-verification dataset (2023/2024/2025)
 ```

@@ -8,6 +8,9 @@
 outputs/*
 !outputs/.gitkeep
 
+# Paper dataset — large generated analyses, not pushed (see README_paper.md)
+lleo_paper_data/
+
 # Python
 __pycache__/
 *.pyc
