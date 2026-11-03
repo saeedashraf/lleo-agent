@@ -1,6 +1,6 @@
 # LLEO agent
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](requirements.txt)
 [![MCP](https://img.shields.io/badge/MCP-stdio%20server-black.svg)](mcp_server/server.py)
 
@@ -162,7 +162,7 @@ per-vintage coverage/verdict tables, and how to continue for 2026.
 ## Layout
 
 ```
-LICENSE              MIT
+LICENSE              Apache-2.0
 CONTRIBUTING.md      how to add tools / skills / extend the paper pipeline
 CLAUDE.md            constitution / standing rules
 .mcp.example.json    template for .mcp.json (git-ignored, machine-specific)
@@ -182,5 +182,5 @@ lleo_paper_data/     analysed claim-verification dataset (2023/2024/2025) — no
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Satellite data via Google Earth Engine (Copernicus
+Apache License 2.0 — see [LICENSE](LICENSE). Satellite data via Google Earth Engine (Copernicus
 Sentinel-2 / Sentinel-5P) is subject to the respective data providers' terms.
