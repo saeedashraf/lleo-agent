@@ -1,8 +1,10 @@
 # Secrets — never commit
 .env
 *.json
-!.mcp.json
 *.key
+# .mcp.json holds machine-specific absolute paths + the credential path;
+# copy .mcp.example.json instead.
+!.mcp.example.json
 
 # Generated artifacts
 outputs/*

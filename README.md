@@ -1,12 +1,21 @@
-# LLEO agent (Option A)
+# LLEO agent
 
-An internal, agentic Earth-observation tool. **Claude is the brain**; the six LLEO
-capabilities live behind one local **MCP server**. No UI, no auth, no billing.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](requirements.txt)
+[![MCP](https://img.shields.io/badge/MCP-stdio%20server-black.svg)](mcp_server/server.py)
+
+The open-source core of [LLEO](https://lleo.earth): an agentic Earth-observation
+toolkit. **An LLM is the coordinator**; the six LLEO capabilities live behind one
+local **MCP server**. No UI, no auth, no billing — just the agent and the tools.
 
 Ask in natural language ("land-use change in the Amazon 2020→today", "is Lake Geneva
-getting murkier?", "timelapse of Dubai airport 2024"), and Claude resolves the
+getting murkier?", "timelapse of Dubai airport 2024"), and the agent resolves the
 parameters, calls the right tool, checks the result, and answers — streaming its
-plan and decisions as it goes.
+plan and decisions as it goes. Built for [Claude Code](https://docs.anthropic.com/claude-code),
+but the MCP server works with any MCP client.
+
+Want to help? See **[CONTRIBUTING.md](CONTRIBUTING.md)** — new tools, skills, bug
+reports and extensions of the research pipeline are all welcome.
 
 ## Architecture (matches the deck)
 
@@ -39,12 +48,14 @@ lifted faithfully from the LLEO backend processors and visualization modules.
 
 ## Setup
 
-1. **Service-account JSON** (Earth Engine + Places OAuth). Keep it one level up
-   beside the repo (the config default) *or* in the repo root and point
-   `GOOGLE_APPLICATION_CREDENTIALS` at it. On the GCP project, enable **Earth
-   Engine**, **Places API (New)**, and **Geocoding API**, with billing attached.
+1. **Service-account JSON** (Earth Engine + Places OAuth). Either point
+   `GOOGLE_APPLICATION_CREDENTIALS` at it, or save it as `service-account.json`
+   in the repo root or one level up (both are git-ignored; the project id is
+   read from the file). On the GCP project, enable **Earth Engine**, **Places
+   API (New)**, and **Geocoding API**, with billing attached.
 2. `cp .env.example .env` and fill it in:
    - `GOOGLE_APPLICATION_CREDENTIALS` — path to the JSON (relative to the repo root).
+   - `GOOGLE_CLOUD_PROJECT` — optional; defaults to the `project_id` in the JSON.
    - `OPENWEATHER_API_KEY` — **required** for the weather tool (OpenWeather is a
      third party, not covered by the Google JSON).
    - `GOOGLE_MAPS_API_KEY` — recommended: the Geocoding API needs a *plain key*
@@ -54,6 +65,9 @@ lifted faithfully from the LLEO backend processors and visualization modules.
      Places API (New) through the service-account JSON via OAuth (`core/gcp_auth.py`).
 3. `python -m venv venv && venv\Scripts\activate && pip install -r requirements.txt`
    (macOS/Linux: `python3 -m venv .venv && source .venv/bin/activate && …`).
+4. `cp .mcp.example.json .mcp.json` and set the `command` to your venv's Python
+   (absolute path on Windows) — `.mcp.json` is git-ignored because it is
+   machine-specific.
 
 ### Authentication at a glance
 
@@ -148,8 +162,10 @@ per-vintage coverage/verdict tables, and how to continue for 2026.
 ## Layout
 
 ```
+LICENSE              MIT
+CONTRIBUTING.md      how to add tools / skills / extend the paper pipeline
 CLAUDE.md            constitution / standing rules
-.mcp.json            points Claude at the MCP server (stdio)
+.mcp.example.json    template for .mcp.json (git-ignored, machine-specific)
 .claude/agents/      subagents (earth-observation, local-context)
 .claude/skills/      playbooks (land-use-change, timelapse, site-brief)
 mcp_server/server.py exposes the 6 tools over stdio
@@ -160,5 +176,11 @@ cli.py               run a tool from the terminal
 test_endpoints.py    end-to-end smoke test for all six endpoints
 outputs/             generated maps/charts/gifs/previews (gitignored)
 lleo_paper_codes/    research pipeline built on the tools (see README_paper.md)
-lleo_paper_data/     analysed claim-verification dataset (2023/2024/2025)
+lleo_paper_data/     analysed claim-verification dataset (2023/2024/2025) — not in
+                     git (large generated artifacts); available on request
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE). Satellite data via Google Earth Engine (Copernicus
+Sentinel-2 / Sentinel-5P) is subject to the respective data providers' terms.

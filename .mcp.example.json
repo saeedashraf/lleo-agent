@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "lleo": {
+      "command": "python",
+      "args": ["mcp_server/server.py"],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "../your-service-account.json"
+      }
+    }
+  }
+}
